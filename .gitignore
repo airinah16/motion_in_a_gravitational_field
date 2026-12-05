@@ -21,7 +21,9 @@ release_files/
 .DS_Store
 Thumbs.db
 
-# Exported media files
+# Exported media files (except repository README showcase assets)
 *.gif
 *.png
+!assets/
+!assets/**
 *.tmp

@@ -81,6 +81,8 @@ def export_gif(
     fps: int = 20,
     dpi: int | None = None,
     target_width: int | None = None,
+    peak_hold_ms: int = 850,
+    impact_hold_ms: int = 1100,
     progress_callback: Callable[[int, int], None] | None = None,
     cancel_check: Callable[[], bool] | None = None,
 ) -> Path:
@@ -102,7 +104,13 @@ def export_gif(
     )
 
     frame_ms = max(25, int(round(1000.0 / max(fps, 1))))
-    schedule = build_gif_schedule(export_cfg, num_frames=num_frames, frame_ms=frame_ms)
+    schedule = build_gif_schedule(
+        export_cfg,
+        num_frames=num_frames,
+        frame_ms=frame_ms,
+        peak_hold_ms=peak_hold_ms,
+        impact_hold_ms=impact_hold_ms,
+    )
     total = len(schedule)
 
     # Cap GIF width sensibly at 2560px to keep encoding responsive even on 4K displays
