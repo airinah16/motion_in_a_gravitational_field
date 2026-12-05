@@ -103,6 +103,6 @@ else:
         debug=False,
         bootloader_ignore_signals=False,
         strip=False,
-        upx=True,
         console=False,
+        upx=False,
     )

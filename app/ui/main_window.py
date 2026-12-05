@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QMainWindow, QStackedWidget
+from PySide6.QtWidgets import QApplication, QMainWindow, QStackedWidget
 
 from app.i18n import Translator
 from app.physics import MotionType
@@ -18,8 +18,8 @@ class MainWindow(QMainWindow):
     def __init__(self, initial_lang: str = "ro") -> None:
         super().__init__()
         self.tr = Translator(initial_lang)
-        self.resize(1280, 760)
-        self.setMinimumSize(1020, 640)
+        self.setMinimumSize(860, 540)
+        self._fit_and_center_on_screen()
 
         self.stack = QStackedWidget()
         self.home_screen = HomeScreen(self.tr)
@@ -36,6 +36,20 @@ class MainWindow(QMainWindow):
 
         self._setup_shortcuts()
         self._retranslate()
+
+    def _fit_and_center_on_screen(self) -> None:
+        """Size and center the window safely within available screen bounds (handles Windows DPI scaling)."""
+        screen = self.screen() or QApplication.primaryScreen()
+        if screen is None:
+            self.resize(1180, 680)
+            return
+        avail = screen.availableGeometry()
+        w = min(1280, max(860, int(avail.width() * 0.90)))
+        h = min(760, max(540, int(avail.height() * 0.88)))
+        self.resize(w, h)
+        x = avail.x() + max(0, (avail.width() - w) // 2)
+        y = avail.y() + max(0, (avail.height() - h) // 2)
+        self.move(x, y)
 
     def _setup_shortcuts(self) -> None:
         # Simulation playback shortcuts (window-wide so widget focus never breaks them)

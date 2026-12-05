@@ -47,7 +47,9 @@ def main(argv: list[str] | None = None) -> int:
     window = MainWindow(initial_lang=args.lang)
     if args.case is not None:
         window.open_motion(CASE_MAP[args.case])
-    window.show()
+    window.showMaximized()
+    window.raise_()
+    window.activateWindow()
     return app.exec()
 
 
