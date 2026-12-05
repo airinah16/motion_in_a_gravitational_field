@@ -81,7 +81,10 @@ class PlaybackBar(QFrame):
         self.time_lbl = QLabel("t = 0.00 s / 0.00 s")
         self.time_lbl.setMinimumWidth(140)
         self.time_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.time_lbl.setStyleSheet("font-family: monospace; font-weight: 600; color: #1E293B;")
+        self.time_lbl.setStyleSheet(
+            'font-family: "Consolas", "SF Mono", "DejaVu Sans Mono", monospace; '
+            "font-weight: 600; color: #1E293B;"
+        )
         controls_row.addWidget(self.time_lbl)
 
         controls_row.addSpacing(8)

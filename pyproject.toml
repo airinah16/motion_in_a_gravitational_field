@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "motion-in-a-gravitational-field"
 version = "1.0.0"
 description = "Interactive 9th-grade physics desktop application for visualizing motion in a gravitational field."
-readme = "ROADMAP.md"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "matplotlib>=3.9",

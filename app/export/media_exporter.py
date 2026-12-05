@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 
@@ -135,15 +137,21 @@ def export_gif(
 
     dest = Path(output_path)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    frames[0].save(
-        dest,
-        format="GIF",
-        save_all=True,
-        append_images=frames[1:],
-        duration=durations,
-        loop=0,
-        optimize=True,
-    )
+    tmp_dest = dest.with_name(f".{dest.name}.{uuid.uuid4().hex[:8]}.tmp")
+    try:
+        frames[0].save(
+            tmp_dest,
+            format="GIF",
+            save_all=True,
+            append_images=frames[1:],
+            duration=durations,
+            loop=0,
+            optimize=True,
+        )
+        os.replace(tmp_dest, dest)
+    finally:
+        if tmp_dest.exists():
+            tmp_dest.unlink(missing_ok=True)
     return dest
 
 
@@ -189,5 +197,11 @@ def export_png(
 
     dest = Path(output_path)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(dest, dpi=resolved_dpi, facecolor="#FFFFFF")
+    tmp_dest = dest.with_name(f".{dest.name}.{uuid.uuid4().hex[:8]}.tmp")
+    try:
+        fig.savefig(tmp_dest, format="png", dpi=resolved_dpi, facecolor="#FFFFFF")
+        os.replace(tmp_dest, dest)
+    finally:
+        if tmp_dest.exists():
+            tmp_dest.unlink(missing_ok=True)
     return dest

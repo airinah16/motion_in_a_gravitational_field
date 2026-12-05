@@ -3,8 +3,14 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QApplication, QMainWindow, QStackedWidget
+from PySide6.QtGui import QCloseEvent, QKeySequence, QShortcut
+from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QApplication,
+    QLineEdit,
+    QMainWindow,
+    QStackedWidget,
+)
 
 from app.i18n import Translator
 from app.physics import MotionType
@@ -38,7 +44,7 @@ class MainWindow(QMainWindow):
         self._retranslate()
 
     def _fit_and_center_on_screen(self) -> None:
-        """Size and center the window safely within available screen bounds (handles Windows DPI scaling)."""
+        """Size and center the window safely within available screen bounds (handles OS DPI scaling)."""
         screen = self.screen() or QApplication.primaryScreen()
         if screen is None:
             self.resize(1180, 680)
@@ -70,23 +76,28 @@ class MainWindow(QMainWindow):
         sc.setContext(Qt.ShortcutContext.WindowShortcut)
         sc.activated.connect(callback)
 
+    @staticmethod
+    def _editing_input_widget() -> bool:
+        fw = QApplication.focusWidget()
+        return isinstance(fw, (QAbstractSpinBox, QLineEdit))
+
     def _in_simulation(self) -> bool:
         return self.stack.currentWidget() is self.sim_view
 
     def _on_space(self) -> None:
-        if self._in_simulation():
+        if self._in_simulation() and not self._editing_input_widget():
             self.sim_view.toggle_pause()
 
     def _on_right(self) -> None:
-        if self._in_simulation():
+        if self._in_simulation() and not self._editing_input_widget():
             self.sim_view.step_forward()
 
     def _on_left(self) -> None:
-        if self._in_simulation():
+        if self._in_simulation() and not self._editing_input_widget():
             self.sim_view.step_back()
 
     def _on_r(self) -> None:
-        if self._in_simulation():
+        if self._in_simulation() and not self._editing_input_widget():
             self.sim_view.restart_animation()
 
     def _on_escape(self) -> None:
@@ -114,3 +125,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(self.tr.t("app_title"))
         self.home_screen.retranslate()
         self.sim_view.retranslate()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self.sim_view.stop_playback()
+        super().closeEvent(event)

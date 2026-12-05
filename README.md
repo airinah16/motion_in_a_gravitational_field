@@ -2,46 +2,80 @@
 
 An interactive cross-platform desktop application (`PySide6` + `Matplotlib` + `NumPy` + `Pillow`) built for teaching and studying **Motion in a Gravitational Field** (*Mișcarea în câmp gravitațional*, 9th-grade Classical Mechanics).
 
-## Features
+---
 
-- **Unified Desktop Launcher (`main.py`)**: Single window with a clean Home Menu (`1`–`4` cards) and Simulation Workspace, supporting instant **RO / EN** bilingual switching.
+## Key Features
+
+- **Unified Desktop Launcher (`main.py`)**:
+  - Single-window interface with visual motion cards (LaTeX-formatted equations + vector diagrams) and Simulation Workspace.
+  - Instant **RO / EN** bilingual switching across all UI controls, formulas, and plot annotations.
 - **4 Core Gravitational Motions (plus Vertical Throw Downward)**:
   1. **Free Fall** ($v_0 = 0$ from $h_0$)
   2. **Vertical Throw** (Upward $\uparrow$ and Downward $\downarrow$, supporting launch height $h_0 \ge 0$)
   3. **Horizontal Throw** (Uniform $Ox$ + Free Fall $Oy$)
   4. **Oblique Throw** (Angle $\alpha$, optional launch height $h_0 \ge 0$, and $45^\circ$ reference parabola)
-- **Overhauled Playback & Step-by-Step Controls**:
-  - Native PySide6 toolbar: `[⏮ Step -]`, `[⏯ Play/Pause]`, `[⏭ Step +]`, `[↺ Restart]`, interactive time slider, playback speed (`0.25x`–`2.0x`), and window-wide keyboard shortcuts (`Space`, `←`, `→`, `R`, `Esc`).
+- **Classroom-Ready Playback & Step-by-Step Controls**:
+  - Native toolbar: `[⏮ Step -]`, `[⏯ Play/Pause]`, `[⏭ Step +]`, `[↺ Restart]`, interactive time scrubber, inline playback speed pills (`0.25x`–`2.0x`), and window-wide keyboard shortcuts (`Space`, `←`, `→`, `R`, `Esc`, `1`–`4`).
   - Automatic playback preserves brief visual holds & highlight badges at **PEAK** ($v_y = 0$) and **IMPACT** ($h = 0$).
-  - Step-by-step snaps directly onto exact `PEAK` and `IMPACT` milestones without getting stuck on frozen frames.
-- **Clean Off-Screen GIF & 300-DPI PNG Export**:
-  - Zero UI buttons or keyboard hints inside exported media.
-  - Choose between **Current Parameters** or **Theoretical / Default Variant**, and between **Complete View (Plot + Formulas)** or **Trajectory Plot Only**.
-- **Uncluttered „Study Mode” Menu** (one active toolset at a time, defaulting to *Theoretical / Standard*):
-  1. *Standard / Theoretical* (default classroom presentation)
-  2. *Custom Parameters* ($v_0, \alpha, h_0 \ge 0, g$ presets for Textbook `10`, Earth `9.81`, Moon `1.62`, Mars `3.72`, or custom — shows only the initial $t=0$ state until you press **Run Animation**)
-  3. *Parallel Comparison* (e.g., complementary angles $30^\circ$ vs $60^\circ$, Free Fall vs Horizontal Throw from the same $h_0$, Earth vs Moon)
-  4. *Synchronized Kinematic & Mechanical Energy Graphs* ($h(t)$, $v_y(t)$, and Conservation of Mechanical Energy $E_k, E_p, E_m$)
-  5. *Stroboscopic Markers* (equal-time positions with optional $Ox/Oy$ projection lines)
-  6. *Target / Problem Checker* (solve on paper, place your predicted target, and run to verify!)
+  - Step-by-step snaps directly onto exact `PEAK` and `IMPACT` milestones without getting stuck on duplicate frames.
+- **Uncluttered „Study Mode” Selector** (one active toolset at a time, defaulting to *1. Standard / Theoretical*):
+  1. *Standard / Theoretical* — textbook baseline demo ready for immediate explanation.
+  2. *Custom Parameters* — configure $v_0, \alpha, h_0 \ge 0$, and $g$ presets (`10.0` Textbook, `9.81` Earth, `1.62` Moon, `3.72` Mars, or custom); previews only the initial $t = 0$ state until **Run Animation** is clicked.
+  3. *Parallel Comparison* — animate two trajectories simultaneously ($30^\circ$ vs $60^\circ$ complementary angles, Free Fall vs Horizontal Throw from the same $h_0$, Earth vs Moon, or custom).
+  4. *Synchronized Kinematic & Mechanical Energy Graphs* — real-time $h(t)$, $v_y(t)$, and Conservation of Mechanical Energy ($E_k, E_p, E_m$).
+  5. *Stroboscopic Markers* — equal-time positions with optional $Ox/Oy$ projection lines.
+  6. *Target / Problem Checker* — solve an exercise on paper, place a visual target on the graph, and run the simulation to verify.
+- **Clean High-Resolution GIF & PNG Export**:
+  - Off-screen `Pillow` + `Matplotlib Agg` rendering (zero UI buttons, zero external `ffmpeg`/`ImageMagick` requirement).
+  - Screen-matched resolution (`Auto`, `Full HD 1080p`, `2K QHD`, `4K UHD`), choice between **Current Parameters** or **Theoretical Baseline**, and **Complete View** or **Trajectory Plot Only**.
 
-## Running Locally
+---
+
+## Project Structure
+
+```text
+motion_in_a_gravitational_field/
+├── main.py                          # Application entry point & CLI flags
+├── pyproject.toml                   # Dependencies, ruff & pytest configuration
+├── app/
+│   ├── physics/                     # Analytical physics models & milestone solvers
+│   ├── rendering/                   # UI-agnostic Matplotlib scene & card renderers
+│   ├── export/                      # Atomic off-screen GIF & high-DPI PNG exporter
+│   ├── i18n/                        # Bilingual dictionaries (RO / EN)
+│   └── ui/                          # PySide6 main window, screens, playback bar & panels
+├── packaging/
+│   └── gravitational_motion.spec    # Cross-platform PyInstaller build specification
+├── tests/                           # Physics, export, and headless Qt UI test suites
+└── .github/workflows/release.yml    # Multi-OS build, binary self-test & GitHub Release CI
+```
+
+---
+
+## Running Locally from Source
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 python main.py
 ```
 
 Optional CLI flags:
 ```bash
-python main.py --case 4 --lang en   # Jump directly to Oblique Throw in English
+python main.py --case 4 --lang en
 ```
+
+Run tests & linter:
+```bash
+QT_QPA_PLATFORM=offscreen pytest -v
+ruff check app main.py tests
+```
+
+---
 
 ## Automated Multi-OS Releases (Windows, Linux, macOS)
 
-Pushing a version tag automatically triggers `.github/workflows/release.yml` to run linting/tests, package standalone binaries with PyInstaller on `windows-latest`, `ubuntu-latest`, and `macos-latest`, and attach them to a GitHub Release:
+Pushing a `v*` Git tag triggers `.github/workflows/release.yml` to run unit tests, build standalone applications for **Windows (`GravitationalMotion-Windows-x64.exe`)**, **Linux (`GravitationalMotion-Linux-x64.tar.gz`)**, and **macOS (`GravitationalMotion-macOS.zip`)**, self-test each compiled binary headlessly, and publish a GitHub Release with `SHA256SUMS.txt`:
 
 ```bash
 git tag v1.0.0

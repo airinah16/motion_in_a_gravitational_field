@@ -91,6 +91,11 @@ if sys.platform == "darwin":
         name="GravitationalMotion.app",
         icon=None,
         bundle_identifier="com.physics.gravitationalmotion",
+        info_plist={
+            "NSHighResolutionCapable": True,
+            "CFBundleDisplayName": "Gravitational Motion",
+            "CFBundleShortVersionString": "1.0.0",
+        },
     )
 else:
     exe = EXE(

@@ -87,8 +87,11 @@ def test_navigation_bilingual_and_all_study_modes() -> None:
     win.sim_view.playback_bar._speed_buttons[0.5].click()
     assert win.sim_view._speed == 0.5
 
-    # Verify ExportDialog detects valid screen resolution options
-    from app.ui.export_dialog import ExportDialog
+    # Verify ExportDialog detects valid screen resolution and writable default directory
+    from app.ui.export_dialog import ExportDialog, default_export_directory
+
+    export_dir = default_export_directory()
+    assert export_dir.is_dir()
 
     dlg = ExportDialog(win.sim_view._config, win.tr, current_t=0.0, parent=win)
     assert dlg.res_combo.count() == 4
@@ -98,3 +101,12 @@ def test_navigation_bilingual_and_all_study_modes() -> None:
     win.show_home()
     assert win.stack.currentWidget() is win.home_screen
     win.close()
+
+
+def test_macos_finder_psn_arg_and_self_test() -> None:
+    from main import main, parse_args
+
+    # macOS Finder can pass -psn_0_* when launching .app bundles; must not crash argparse
+    args = parse_args(["-psn_0_123456", "--lang", "en"])
+    assert args.lang == "en"
+    assert main(["--self-test"]) == 0

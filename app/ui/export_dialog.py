@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QStandardPaths, QThread, Signal
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -25,6 +27,24 @@ from app.export import ExportCancelledError, export_gif, export_png
 from app.i18n import Translator
 from app.physics import get_model
 from app.rendering import RenderConfig
+
+
+def default_export_directory() -> Path:
+    """Return a safe, user-writable directory across Windows, macOS (.app), and Linux."""
+    candidates = [
+        QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation),
+        QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation),
+        QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation),
+    ]
+    for loc in candidates:
+        if loc:
+            p = Path(loc)
+            if p.is_dir() and os.access(p, os.W_OK):
+                return p
+    home = Path.home()
+    if home.is_dir() and os.access(home, os.W_OK):
+        return home
+    return Path.cwd()
 
 
 class _ExportWorker(QThread):
@@ -154,7 +174,7 @@ class ExportDialog(QDialog):
         lay_lay.addWidget(self.rb_plot_only)
         layout.addWidget(lay_box)
 
-        # Resolution group (Auto Screen Resolution default!)
+        # Resolution group (Auto Screen Resolution default)
         res_box = QGroupBox(tr.t("export_resolution_group"))
         res_lay = QVBoxLayout(res_box)
         self.res_combo = QComboBox()
@@ -171,14 +191,27 @@ class ExportDialog(QDialog):
         # Buttons
         btn_row = QHBoxLayout()
         btn_row.addStretch()
-        btn_cancel = QPushButton(tr.t("export_btn_cancel"))
-        btn_save = QPushButton(tr.t("export_btn_save"))
-        btn_save.setObjectName("PrimaryButton")
-        btn_cancel.clicked.connect(self.reject)
-        btn_save.clicked.connect(self._start_export)
-        btn_row.addWidget(btn_cancel)
-        btn_row.addWidget(btn_save)
+        self.btn_cancel = QPushButton(tr.t("export_btn_cancel"))
+        self.btn_save = QPushButton(tr.t("export_btn_save"))
+        self.btn_save.setObjectName("PrimaryButton")
+        self.btn_cancel.clicked.connect(self.reject)
+        self.btn_save.clicked.connect(self._start_export)
+        btn_row.addWidget(self.btn_cancel)
+        btn_row.addWidget(self.btn_save)
         layout.addLayout(btn_row)
+
+    def _stop_worker_safely(self) -> None:
+        if self._worker is not None and self._worker.isRunning():
+            self._worker.cancel()
+            self._worker.wait(5000)
+
+    def reject(self) -> None:
+        self._stop_worker_safely()
+        super().reject()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self._stop_worker_safely()
+        super().closeEvent(event)
 
     def _build_export_config(self) -> RenderConfig:
         plot_only = self.rb_plot_only.isChecked()
@@ -210,10 +243,13 @@ class ExportDialog(QDialog):
         return f"{cfg.params.motion_type.value}{suffix}.{ext}"
 
     def _start_export(self) -> None:
+        if self._worker is not None and self._worker.isRunning():
+            return
+
         is_gif = self.rb_gif.isChecked()
         cfg = self._build_export_config()
         target_width = int(self.res_combo.currentData())
-        default_name = str(Path.cwd() / self._default_filename(is_gif, cfg))
+        default_name = str(default_export_directory() / self._default_filename(is_gif, cfg))
         file_filter = "GIF Animation (*.gif)" if is_gif else "PNG Image (*.png)"
         selected_path, _ = QFileDialog.getSaveFileName(
             self, self.tr.t("export_dialog_title"), default_name, file_filter
@@ -224,6 +260,8 @@ class ExportDialog(QDialog):
         expected_ext = ".gif" if is_gif else ".png"
         if not selected_path.lower().endswith(expected_ext):
             selected_path += expected_ext
+
+        self.btn_save.setEnabled(False)
 
         progress = QProgressDialog(
             self.tr.t("export_progress_gif" if is_gif else "export_progress_png"),
@@ -250,6 +288,7 @@ class ExportDialog(QDialog):
 
         def on_ok(path: str) -> None:
             progress.close()
+            self.btn_save.setEnabled(True)
             QMessageBox.information(
                 self,
                 self.tr.t("export_success_title"),
@@ -259,6 +298,7 @@ class ExportDialog(QDialog):
 
         def on_fail(err: str) -> None:
             progress.close()
+            self.btn_save.setEnabled(True)
             if err != "__CANCELLED__":
                 QMessageBox.critical(self, self.tr.t("export_error_title"), err)
 

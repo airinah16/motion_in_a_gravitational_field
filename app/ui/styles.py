@@ -4,7 +4,7 @@ APP_STYLESHEET = """
 QMainWindow, QWidget {
     background-color: #F8FAFC;
     color: #0F172A;
-    font-family: "Segoe UI", "Inter", "Ubuntu", "Cantarell", sans-serif;
+    font-family: "Segoe UI", ".AppleSystemUIFont", "Helvetica Neue", "Inter", "Ubuntu", "Cantarell", "DejaVu Sans", sans-serif;
     font-size: 13px;
 }
 

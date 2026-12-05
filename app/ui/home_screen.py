@@ -31,7 +31,7 @@ class _ScaledPixmapWidget(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
 
     def paintEvent(self, _event) -> None:  # type: ignore[override]
-        if self._pixmap.isNull():
+        if self._pixmap.isNull() or self.width() <= 2 or self.height() <= 2:
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
@@ -91,13 +91,13 @@ class _MotionCard(QFrame):
         self.desc_lbl.setWordWrap(True)
         left_col.addWidget(self.desc_lbl)
 
-        self.formula_view = _ScaledPixmapWidget(render_formula_card_png(motion_type))
+        self.formula_view = _ScaledPixmapWidget(render_formula_card_png(motion_type, dpi=200))
         self.formula_view.setMinimumHeight(96)
         left_col.addWidget(self.formula_view, 1)
 
         body_row.addLayout(left_col, 11)
 
-        self.sketch_view = _ScaledPixmapWidget(render_motion_sketch_png(motion_type))
+        self.sketch_view = _ScaledPixmapWidget(render_motion_sketch_png(motion_type, dpi=200))
         self.sketch_view.setMinimumSize(185, 130)
         body_row.addWidget(self.sketch_view, 10)
 

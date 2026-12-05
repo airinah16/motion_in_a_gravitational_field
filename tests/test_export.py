@@ -4,12 +4,37 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from PIL import Image
 
-from app.export import build_gif_schedule, compute_export_geometry, export_gif, export_png
+from app.export import (
+    ExportCancelledError,
+    build_gif_schedule,
+    compute_export_geometry,
+    export_gif,
+    export_png,
+)
 from app.i18n import Translator
 from app.physics import MotionType, get_model
 from app.rendering import RenderConfig, render_formula_card_png, render_motion_sketch_png
+
+
+def test_cancelled_export_leaves_no_partial_or_tmp_files(tmp_path: Path) -> None:
+    tr = Translator("ro")
+    cfg = RenderConfig(params=get_model(MotionType.FREE_FALL).default_params())
+    dest = tmp_path / "cancelled.gif"
+    calls = 0
+
+    def cancel_after_two() -> bool:
+        nonlocal calls
+        calls += 1
+        return calls > 2
+
+    with pytest.raises(ExportCancelledError):
+        export_gif(cfg, tr, dest, num_frames=15, dpi=72, cancel_check=cancel_after_two)
+
+    assert not dest.exists()
+    assert list(tmp_path.glob("*.tmp")) == []
 
 
 def test_export_geometry_hits_full_hd_and_qhd() -> None:
